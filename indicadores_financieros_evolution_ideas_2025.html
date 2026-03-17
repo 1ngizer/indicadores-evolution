@@ -1,0 +1,544 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --c1:#0f2b46;--c2:#1a4a6e;--c3:#2575b7;--c4:#4da3e8;--c5:#e8f4fd;
+    --ok:#1a7a4a;--ok-bg:#e6f5ed;--warn:#b35c00;--warn-bg:#fff3e0;--bad:#a52828;--bad-bg:#fdeaea;
+    --border:#dde4ef;--text:#1c2b3a;--muted:#5a7085;--surface:#f7f9fc;--white:#ffffff;
+  }
+  body{font-family:'DM Sans',sans-serif;color:var(--text);background:var(--white);padding:0}
+  #report{padding:32px 36px;max-width:960px;margin:0 auto}
+
+  .report-header{display:grid;grid-template-columns:1fr auto;align-items:end;border-bottom:2.5px solid var(--c1);padding-bottom:16px;margin-bottom:28px}
+  .report-header h1{font-family:'DM Serif Display',serif;font-size:28px;color:var(--c1);font-weight:400;line-height:1.15}
+  .report-header .meta{text-align:right;font-size:12px;color:var(--muted);line-height:1.7}
+  .report-header .badge{display:inline-block;background:var(--c1);color:#fff;font-size:10px;font-weight:500;letter-spacing:.5px;padding:3px 9px;border-radius:3px;margin-bottom:4px}
+
+  .section{margin-bottom:32px}
+  .section-title{font-family:'DM Serif Display',serif;font-size:16px;font-weight:400;color:var(--c2);border-left:3px solid var(--c3);padding-left:10px;margin-bottom:16px;letter-spacing:.2px}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+  .kpi-card{background:var(--surface);border:0.5px solid var(--border);border-radius:10px;padding:14px 16px}
+  .kpi-card .lbl{font-size:10px;font-weight:500;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+  .kpi-card .val{font-size:22px;font-weight:300;color:var(--c1);line-height:1}
+  .kpi-card .sub{font-size:11px;color:var(--muted);margin-top:4px}
+  .kpi-card.accent{background:var(--c1);border-color:var(--c1)}
+  .kpi-card.accent .lbl{color:rgba(255,255,255,.6)}
+  .kpi-card.accent .val{color:#fff}
+  .kpi-card.accent .sub{color:rgba(255,255,255,.5)}
+
+  .ind-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .ind-table th{font-size:10px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);background:var(--surface);border-bottom:1.5px solid var(--border);padding:8px 10px;text-align:left}
+  .ind-table th.num{text-align:right}
+  .ind-table td{padding:9px 10px;border-bottom:0.5px solid var(--border);vertical-align:middle}
+  .ind-table td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+  .ind-table tr:hover td{background:var(--surface)}
+  .ind-table .group-row td{background:var(--c5);font-family:'DM Serif Display',serif;font-size:13px;color:var(--c2);padding:7px 10px;border-top:1.5px solid var(--border)}
+
+  .pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 8px;border-radius:20px}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)}
+  .pill.warn{background:var(--warn-bg);color:var(--warn)}
+  .pill.bad{background:var(--bad-bg);color:var(--bad)}
+  .pill.neutral{background:#edf0f7;color:#3a5070}
+
+  .interp{font-size:11px;color:var(--muted);line-height:1.4;max-width:280px}
+
+  .charts-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px}
+  .chart-card{background:var(--surface);border:0.5px solid var(--border);border-radius:10px;padding:16px}
+  .chart-title{font-size:11px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+  .chart-wrap{position:relative;width:100%;height:200px}
+
+  .ef-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px}
+  .ef-block{background:var(--surface);border:0.5px solid var(--border);border-radius:10px;padding:14px 16px}
+  .ef-block h4{font-size:10px;font-weight:500;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .ef-row{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;border-bottom:0.5px solid var(--border);font-size:12px}
+  .ef-row:last-child{border-bottom:none;font-weight:500;color:var(--c1)}
+  .ef-row .ef-val{font-variant-numeric:tabular-nums;font-weight:500}
+  .ef-row .ef-val.neg{color:var(--bad)}
+  .ef-row .ef-val.pos{color:var(--ok)}
+
+  .alerta-box{border-left:3px solid var(--warn);background:var(--warn-bg);border-radius:0 8px 8px 0;padding:12px 14px;margin-bottom:28px;font-size:12px;color:#5c3900;line-height:1.6}
+  .alerta-box strong{display:block;font-size:11px;font-weight:500;letter-spacing:.4px;text-transform:uppercase;color:var(--warn);margin-bottom:4px}
+
+  .footer{border-top:1px solid var(--border);padding-top:14px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--muted)}
+  .footer .firm{font-family:'DM Serif Display',serif;font-size:13px;color:var(--c2)}
+
+  #btn-pdf{position:fixed;bottom:22px;right:22px;background:var(--c1);color:#fff;border:none;border-radius:8px;padding:11px 20px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(15,43,70,.35);transition:background .2s,transform .1s;z-index:1000}
+  #btn-pdf:hover{background:var(--c2)}
+  #btn-pdf:active{transform:scale(.97)}
+  #btn-pdf svg{flex-shrink:0}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+<div id="report">
+
+  <div class="report-header">
+    <div>
+      <div class="badge">ANÁLISIS FINANCIERO</div>
+      <h1>Evolution Ideas SAS<br><span style="font-style:italic;font-size:20px;color:var(--muted)">Indicadores Financieros 2025</span></h1>
+    </div>
+    <div class="meta">
+      <div>NIT 900.886.089</div>
+      <div>Corte: Diciembre 2025</div>
+      <div>Moneda: COP · Pesos completos</div>
+      <div>Marco: COLGAAP · PUC</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Resumen Ejecutivo</div>
+    <div class="kpi-grid">
+      <div class="kpi-card accent">
+        <div class="lbl">Ingresos netos</div>
+        <div class="val">$1.853 M</div>
+        <div class="sub">Millones COP</div>
+      </div>
+      <div class="kpi-card">
+        <div class="lbl">Utilidad neta</div>
+        <div class="val">$22.2 M</div>
+        <div class="sub">Margen 1.20%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="lbl">Total activos</div>
+        <div class="val">$5.494 M</div>
+        <div class="sub">Millones COP</div>
+      </div>
+      <div class="kpi-card">
+        <div class="lbl">Patrimonio</div>
+        <div class="val">$597.6 M</div>
+        <div class="sub">ROE 3.71%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alerta-box">
+    <strong>Hallazgos Clave del Período</strong>
+    La empresa opera con <strong>utilidad operacional negativa</strong> (–$8.0 M), siendo los ingresos financieros (fondos fiduciarios) los que salvan el resultado neto positivo de $22.2 M. 
+    La <strong>liquidez</strong> es estrecha (1.10x), con el 83% del activo total concentrado en efectivo y equivalentes. 
+    El <strong>endeudamiento</strong> es muy alto (89%), impulsado en su mayoría por ingresos recibidos para terceros ($4.566 M), típico de modelos de dispersión de pagos.
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-title">Composición de ingresos</div>
+      <div style="display:flex;gap:12px;margin-bottom:8px;font-size:11px;color:var(--muted)">
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#2575b7;display:inline-block"></span>Operacionales</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#4da3e8;display:inline-block"></span>No operacionales</span>
+      </div>
+      <div class="chart-wrap"><canvas id="chart1"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Estructura de márgenes</div>
+      <div style="display:flex;gap:12px;margin-bottom:8px;font-size:11px;color:var(--muted)">
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#2575b7;display:inline-block"></span>Margen bruto</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#e84040;display:inline-block"></span>Margen oper.</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#1a7a4a;display:inline-block"></span>Margen neto</span>
+      </div>
+      <div class="chart-wrap"><canvas id="chart2"></canvas></div>
+    </div>
+  </div>
+
+  <div class="ef-grid">
+    <div class="ef-block">
+      <h4>Estado de Resultados Resumido</h4>
+      <div class="ef-row"><span>Ingresos operacionales brutos</span><span class="ef-val">$1,879,170,704</span></div>
+      <div class="ef-row"><span>(–) Devoluciones</span><span class="ef-val">(26,482,634)</span></div>
+      <div class="ef-row"><span>Ingresos operacionales netos</span><span class="ef-val">1,852,688,070</span></div>
+      <div class="ef-row"><span>(–) Costo de ventas</span><span class="ef-val">–</span></div>
+      <div class="ef-row"><span>Utilidad bruta</span><span class="ef-val">1,852,688,070</span></div>
+      <div class="ef-row"><span>(–) Gastos operacionales</span><span class="ef-val">(1,860,706,688)</span></div>
+      <div class="ef-row" style="border-top:1px solid var(--border);margin-top:4px;padding-top:6px"><span>Utilidad operacional (EBIT)</span><span class="ef-val neg">(8,018,618)</span></div>
+      <div class="ef-row"><span>+ Resultado no operacional</span><span class="ef-val pos">+30,184,142</span></div>
+      <div class="ef-row"><span>Utilidad antes de impuestos</span><span class="ef-val pos">22,165,524</span></div>
+      <div class="ef-row"><span>Impuesto de renta</span><span class="ef-val">–</span></div>
+      <div class="ef-row"><span><strong>Utilidad neta del período</strong></span><span class="ef-val pos"><strong>$22,165,524</strong></span></div>
+    </div>
+    <div class="ef-block">
+      <h4>Balance General Resumido</h4>
+      <div class="ef-row"><span>Efectivo y equivalentes</span><span class="ef-val">$4,979,325,484</span></div>
+      <div class="ef-row"><span>Cuentas por cobrar</span><span class="ef-val">24,363,478</span></div>
+      <div class="ef-row"><span>Anticipos y avances</span><span class="ef-val">147,164,033</span></div>
+      <div class="ef-row"><span>Anticipo impuestos</span><span class="ef-val">251,517,000</span></div>
+      <div class="ef-row"><span>Activo no corriente</span><span class="ef-val">91,800,139</span></div>
+      <div class="ef-row"><span><strong>Total activos</strong></span><span class="ef-val"><strong>$5,494,170,134</strong></span></div>
+      <div class="ef-row" style="margin-top:8px"><span>Total pasivo corriente</span><span class="ef-val">(4,896,598,663)</span></div>
+      <div class="ef-row"><span>Capital social + Prima</span><span class="ef-val">1,486,675,158</span></div>
+      <div class="ef-row"><span>Pérdidas acumuladas</span><span class="ef-val neg">(911,269,210)</span></div>
+      <div class="ef-row"><span>Utilidad del período</span><span class="ef-val pos">22,165,524</span></div>
+      <div class="ef-row"><span><strong>Total patrimonio</strong></span><span class="ef-val"><strong>$597,571,472</strong></span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Indicadores de Liquidez</div>
+    <table class="ind-table">
+      <thead><tr>
+        <th style="width:22%">Indicador</th>
+        <th>Fórmula</th>
+        <th class="num" style="width:90px">2025</th>
+        <th style="width:110px">Referencia</th>
+        <th style="width:90px">Señal</th>
+        <th>Interpretación</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Razón corriente</strong></td>
+          <td style="font-size:11px;color:var(--muted)">Activo corriente / Pasivo corriente</td>
+          <td class="num">1.10x</td>
+          <td style="font-size:11px;color:var(--muted)">&gt; 1.0</td>
+          <td><span class="pill warn">Ajustado</span></td>
+          <td class="interp">Por cada $1 de deuda corriente, hay $1.10 de activos para cubrirla. Margen mínimo.</td>
+        </tr>
+        <tr>
+          <td><strong>Capital neto de trabajo</strong></td>
+          <td style="font-size:11px;color:var(--muted)">Activo corriente – Pasivo corriente</td>
+          <td class="num">$505.8 M</td>
+          <td style="font-size:11px;color:var(--muted)">&gt; $0</td>
+          <td><span class="pill ok">Positivo</span></td>
+          <td class="interp">$505.8 millones de activo corriente financiados con recursos de largo plazo.</td>
+        </tr>
+        <tr>
+          <td><strong>Prueba ácida</strong></td>
+          <td style="font-size:11px;color:var(--muted)">(Activo corriente – Inventarios) / Pasivo corriente</td>
+          <td class="num">1.10x</td>
+          <td style="font-size:11px;color:var(--muted)">&gt; 1.0</td>
+          <td><span class="pill warn">Ajustado</span></td>
+          <td class="interp">Idéntica a razón corriente (sin inventarios). Empresa de servicios, resultado esperado.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Indicadores de Actividad</div>
+    <table class="ind-table">
+      <thead><tr>
+        <th style="width:22%">Indicador</th>
+        <th>Fórmula</th>
+        <th class="num" style="width:90px">2025</th>
+        <th style="width:110px">Referencia</th>
+        <th style="width:90px">Señal</th>
+        <th>Interpretación</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Rotación de cartera</strong></td>
+          <td style="font-size:11px;color:var(--muted)">Ventas crédito / Promedio CxC</td>
+          <td class="num">304.2x</td>
+          <td style="font-size:11px;color:var(--muted)">Entre mayor mejor</td>
+          <td><span class="pill ok">Excelente</span></td>
+          <td class="interp">La cartera rota 304 veces al año. Recuperación de cuentas prácticamente inmediata.</td>
+        </tr>
+        <tr>
+          <td><strong>Período promedio de cobro</strong></td>
+          <td style="font-size:11px;color:var(--muted)">Promedio CxC × 360 / Ventas crédito</td>
+          <td class="num">1.18 días</td>
+          <td style="font-size:11px;color:var(--muted)">≤ plazo pactado</td>
+          <td><span class="pill ok">Óptimo</span></td>
+          <td class="interp">La empresa cobra en menos de 2 días en promedio. Modelo de negocio digital/fintech.</td>
+        </tr>
+        <tr>
+          <td><strong>Rotación de inventarios</strong></td>
+          <td style="font-size:11px;color:var(--muted)">Costo de ventas / Inventario promedio</td>
+          <td class="num">N/A</td>
+          <td style="font-size:11px;color:var(--muted)">–</td>
+          <td><span class="pill neutral">No aplica</span></td>
+          <td class="interp">Empresa de servicios tecnológicos, no maneja inventarios físicos.</td>
+        </tr>
+        <tr>
+          <td><strong>Rotación proveedores</strong></td>
+          <td style="font-size:11px;color:var(--muted)">CxP × 360 / Costo de ventas</td>
+          <td class="num">N/A</td>
+          <td style="font-size:11px;color:var(--muted)">–</td>
+          <td><span class="pill neutral">No aplica</span></td>
+          <td class="interp">Sin costo de ventas definido en el período analizado.</td>
+        </tr>
+        <tr>
+          <td><strong>Ciclo de efectivo</strong></td>
+          <td style="font-size:11px;color:var(--muted)">Rot. cartera + Rot. inv. – Rot. proveedores</td>
+          <td class="num">1.18 días</td>
+          <td style="font-size:11px;color:var(--muted)">Entre menor mejor</td>
+          <td><span class="pill ok">Excelente</span></td>
+          <td class="interp">Ciclo de caja de menos de 2 días. Eficiencia muy alta en gestión del capital de trabajo.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Indicadores de Rentabilidad</div>
+    <table class="ind-table">
+      <thead><tr>
+        <th style="width:22%">Indicador</th>
+        <th>Fórmula</th>
+        <th class="num" style="width:90px">2025</th>
+        <th style="width:110px">Referencia</th>
+        <th style="width:90px">Señal</th>
+        <th>Interpretación</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Margen bruto</strong></td>
+          <td style="font-size:11px;color:var(--muted)">Utilidad bruta / Ventas netas</td>
+          <td class="num">100.00%</td>
+          <td style="font-size:11px;color:var(--muted)">Entre mayor mejor</td>
+          <td><span class="pill ok">Excelente</span></td>
+          <td class="interp">Sin costo de ventas reconocido. El 100% de los ingresos pasa a cubrir gastos operativos.</td>
+        </tr>
+        <tr>
+          <td><strong>Margen operacional</strong></td>
+          <td style="font-size:11px;color:var(--muted)">Utilidad operacional / Ventas netas</td>
+          <td class="num" style="color:var(--bad)">–0.43%</td>
+          <td style="font-size:11px;color:var(--muted)">Entre mayor mejor</td>
+          <td><span class="pill bad">Negativo</span></td>
+          <td class="interp">La operación principal genera pérdida. Los gastos de nómina superan los ingresos operacionales.</td>
+        </tr>
+        <tr>
+          <td><strong>Margen neto</strong></td>
+          <td style="font-size:11px;color:var(--muted)">Utilidad neta / Ventas netas</td>
+          <td class="num">1.20%</td>
+          <td style="font-size:11px;color:var(--muted)">Entre mayor mejor</td>
+          <td><span class="pill warn">Bajo</span></td>
+          <td class="interp">Salvado por rendimientos financieros. Por cada $100 vendidos, la utilidad final es $1.20.</td>
+        </tr>
+        <tr>
+          <td><strong>ROE — Rdto. patrimonio</strong></td>
+          <td style="font-size:11px;color:var(--muted)">Utilidad neta / Patrimonio</td>
+          <td class="num">3.71%</td>
+          <td style="font-size:11px;color:var(--muted)">Entre mayor mejor</td>
+          <td><span class="pill warn">Bajo</span></td>
+          <td class="interp">Por cada $100 de patrimonio invertido, la empresa genera $3.71 de utilidad neta.</td>
+        </tr>
+        <tr>
+          <td><strong>ROA — Rdto. activo total</strong></td>
+          <td style="font-size:11px;color:var(--muted)">Utilidad neta / Activo total bruto</td>
+          <td class="num">0.40%</td>
+          <td style="font-size:11px;color:var(--muted)">Entre mayor mejor</td>
+          <td><span class="pill bad">Muy bajo</span></td>
+          <td class="interp">Activos subutilizados. El efectivo/fondos no generan retorno operacional suficiente.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Indicadores de Endeudamiento</div>
+    <table class="ind-table">
+      <thead><tr>
+        <th style="width:22%">Indicador</th>
+        <th>Fórmula</th>
+        <th class="num" style="width:90px">2025</th>
+        <th style="width:110px">Referencia</th>
+        <th style="width:90px">Señal</th>
+        <th>Interpretación</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Nivel de endeudamiento</strong></td>
+          <td style="font-size:11px;color:var(--muted)">Total pasivos / Total activo</td>
+          <td class="num">89.12%</td>
+          <td style="font-size:11px;color:var(--muted)">Depende del negocio</td>
+          <td><span class="pill warn">Alto</span></td>
+          <td class="interp">$0.89 de cada $1 en activos está financiado con deuda (principalmente terceros — modelo de dispersión).</td>
+        </tr>
+        <tr>
+          <td><strong>Endeudamiento financiero</strong></td>
+          <td style="font-size:11px;color:var(--muted)">Obligaciones financieras / Ventas</td>
+          <td class="num">0.00%</td>
+          <td style="font-size:11px;color:var(--muted)">&lt; 30%</td>
+          <td><span class="pill ok">Óptimo</span></td>
+          <td class="interp">La empresa no tiene deuda con entidades financieras. No hay créditos bancarios vigentes.</td>
+        </tr>
+        <tr>
+          <td><strong>Impacto carga financiera</strong></td>
+          <td style="font-size:11px;color:var(--muted)">Gastos financieros / Ventas</td>
+          <td class="num">6.59%</td>
+          <td style="font-size:11px;color:var(--muted)">&lt; 10%</td>
+          <td><span class="pill ok">Aceptable</span></td>
+          <td class="interp">Los gastos financieros (comisiones bancarias, 4x1000) representan el 6.6% de las ventas.</td>
+        </tr>
+        <tr>
+          <td><strong>Cobertura de intereses</strong></td>
+          <td style="font-size:11px;color:var(--muted)">Utilidad operacional / Intereses</td>
+          <td class="num" style="color:var(--bad)">–0.07x</td>
+          <td style="font-size:11px;color:var(--muted)">≥ 1x</td>
+          <td><span class="pill bad">Crítico</span></td>
+          <td class="interp">La utilidad operacional no cubre los gastos financieros. Dependencia total de ingresos no operacionales.</td>
+        </tr>
+        <tr>
+          <td><strong>Concentración CP</strong></td>
+          <td style="font-size:11px;color:var(--muted)">Pasivo corriente / Pasivo total</td>
+          <td class="num">100.00%</td>
+          <td style="font-size:11px;color:var(--muted)">Depende del negocio</td>
+          <td><span class="pill warn">A vigilar</span></td>
+          <td class="interp">Toda la deuda es de corto plazo. Normal dado que son obligaciones con terceros (dispersión).</td>
+        </tr>
+        <tr>
+          <td><strong>Leverage (apalancamiento)</strong></td>
+          <td style="font-size:11px;color:var(--muted)">Pasivo total / Patrimonio</td>
+          <td class="num">8.19x</td>
+          <td style="font-size:11px;color:var(--muted)">Depende del negocio</td>
+          <td><span class="pill warn">Alto</span></td>
+          <td class="interp">Por cada $1 de patrimonio, la empresa debe $8.19 a terceros. Apalancamiento elevado estructural.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="charts-row" style="margin-top:8px">
+    <div class="chart-card">
+      <div class="chart-title">Estructura del pasivo</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px;font-size:11px;color:var(--muted)">
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:#2575b7;display:inline-block"></span>Terceros/Dispersión</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:#4da3e8;display:inline-block"></span>Impuestos</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:#89c4f0;display:inline-block"></span>Laborales</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:#bcdff8;display:inline-block"></span>Otros</span>
+      </div>
+      <div class="chart-wrap" style="height:180px"><canvas id="chart3"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Composición del activo</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px;font-size:11px;color:var(--muted)">
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:#0f2b46;display:inline-block"></span>Efectivo</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:#2575b7;display:inline-block"></span>Impuestos anticip.</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:#4da3e8;display:inline-block"></span>Anticipos/empleados</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:#89c4f0;display:inline-block"></span>Otros</span>
+      </div>
+      <div class="chart-wrap" style="height:180px"><canvas id="chart4"></canvas></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>
+      <div class="firm">Análisis Financiero · Evolution Ideas SAS</div>
+      <div>Generado con datos del balance de revisión Alfasis ContaNIIF · Diciembre 2025</div>
+    </div>
+    <div style="text-align:right">
+      <div>Documento generado:</div>
+      <div id="gen-date" style="font-weight:500;color:var(--text)"></div>
+    </div>
+  </div>
+
+</div>
+
+<button id="btn-pdf" onclick="downloadPDF()">
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 13h10M8 2v8M5 7l3 3 3-3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  Descargar PDF
+</button>
+
+<script>
+document.getElementById('gen-date').textContent = new Date().toLocaleDateString('es-CO',{year:'numeric',month:'long',day:'numeric'});
+
+new Chart(document.getElementById('chart1'),{
+  type:'bar',
+  data:{
+    labels:['Operacionales netos','Financieros','Otros no op.'],
+    datasets:[{
+      data:[1852688070,261690046,29530003],
+      backgroundColor:['#2575b7','#4da3e8','#89c4f0'],
+      borderRadius:4,borderSkipped:false
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'$'+Intl.NumberFormat('es-CO').format(Math.round(ctx.raw))}}},
+    scales:{
+      x:{grid:{display:false},ticks:{font:{size:10},color:'#5a7085',autoSkip:false,maxRotation:0}},
+      y:{grid:{color:'#edf0f7'},ticks:{font:{size:10},color:'#5a7085',callback:v=>'$'+Math.round(v/1e6)+'M'}}
+    }
+  }
+});
+
+new Chart(document.getElementById('chart2'),{
+  type:'bar',
+  data:{
+    labels:['Margen bruto','Margen operacional','Margen neto','ROE','ROA'],
+    datasets:[{
+      data:[100,-0.43,1.20,3.71,0.40],
+      backgroundColor:['#2575b7','#e84040','#1a7a4a','#e8a400','#4da3e8'],
+      borderRadius:4,borderSkipped:false
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.raw.toFixed(2)+'%'}}},
+    scales:{
+      x:{grid:{display:false},ticks:{font:{size:10},color:'#5a7085',autoSkip:false,maxRotation:0}},
+      y:{grid:{color:'#edf0f7'},ticks:{font:{size:10},color:'#5a7085',callback:v=>v.toFixed(1)+'%'}}
+    }
+  }
+});
+
+new Chart(document.getElementById('chart3'),{
+  type:'doughnut',
+  data:{
+    labels:['Terceros/Dispersión','Impuestos x pagar','Obligaciones laborales','Otros'],
+    datasets:[{
+      data:[4565695831,137586000,142098887,51428945],
+      backgroundColor:['#2575b7','#4da3e8','#89c4f0','#bcdff8'],
+      borderWidth:2,borderColor:'#f7f9fc'
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,cutout:'65%',
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'$'+Intl.NumberFormat('es-CO').format(Math.round(ctx.raw))}}}
+  }
+});
+
+new Chart(document.getElementById('chart4'),{
+  type:'doughnut',
+  data:{
+    labels:['Efectivo y equivalentes','Anticipo impuestos','Anticipos empleados','Otros activos'],
+    datasets:[{
+      data:[4979325484,251517000,147164033,116163617],
+      backgroundColor:['#0f2b46','#2575b7','#4da3e8','#89c4f0'],
+      borderWidth:2,borderColor:'#f7f9fc'
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,cutout:'65%',
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'$'+Intl.NumberFormat('es-CO').format(Math.round(ctx.raw))}}}
+  }
+});
+
+async function downloadPDF(){
+  const btn=document.getElementById('btn-pdf');
+  btn.textContent='Generando PDF...';btn.disabled=true;
+  try{
+    const el=document.getElementById('report');
+    const canvas=await html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,width:el.scrollWidth,windowWidth:960});
+    const imgData=canvas.toDataURL('image/jpeg',0.92);
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const pw=pdf.internal.pageSize.getWidth();
+    const ph=pdf.internal.pageSize.getHeight();
+    const iw=canvas.width;const ih=canvas.height;
+    const ratio=iw/ih;
+    const pdfW=pw;const pdfH=pdfW/ratio;
+    let yPos=0;let remaining=pdfH;let page=0;
+    const pageH=ph;
+    while(remaining>0){
+      if(page>0)pdf.addPage();
+      const srcY=Math.round((page*pageH/pdfH)*ih);
+      const srcH=Math.min(Math.round((pageH/pdfH)*ih),ih-srcY);
+      if(srcH<=0)break;
+      const tempCanvas=document.createElement('canvas');
+      tempCanvas.width=iw;tempCanvas.height=srcH;
+      const ctx=tempCanvas.getContext('2d');
+      ctx.fillStyle='#ffffff';ctx.fillRect(0,0,iw,srcH);
+      ctx.drawImage(canvas,0,srcY,iw,srcH,0,0,iw,srcH);
+      const sliceData=tempCanvas.toDataURL('image/jpeg',0.92);
+      const sliceH=srcH/iw*pdfW;
+      pdf.addImage(sliceData,'JPEG',0,0,pdfW,sliceH);
+      remaining-=pageH;page++;
+    }
+    pdf.save('Indicadores_Financieros_Evolution_Ideas_2025.pdf');
+  }catch(e){console.error(e);alert('Error al generar PDF. Intente nuevamente.');}
+  btn.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 13h10M8 2v8M5 7l3 3 3-3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Descargar PDF';
+  btn.disabled=false;
+}
+</script>
